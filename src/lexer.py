@@ -9,7 +9,6 @@ class Lexer:
     Los errores léxicos se acumulan en self.errores sin detener el análisis.
     """
 
-    # ── Vocabulario completo de ArduinoEspañol ────────────────────────────────
     PALABRAS_CLAVE: Dict[str, TokenTypes] = {
         # Acciones
         'configurar':    TokenTypes.Configurar,
@@ -65,7 +64,7 @@ class Lexer:
         self.linea: int = 1
         self.columna: int = 1
 
-    # ── Interfaz pública ──────────────────────────────────────────────────────
+    # ── Interfaz pública
 
     def escanear_tokens(self) -> List[Token]:
         """Recorre toda la fuente y devuelve la lista completa de tokens."""
@@ -78,7 +77,7 @@ class Lexer:
         )
         return self.tokens
 
-    # ── Primitivas de avance ──────────────────────────────────────────────────
+    # ── Primitivas de avance 
 
     def es_final(self) -> bool:
         return self.actual >= len(self.fuente)
@@ -117,19 +116,19 @@ class Lexer:
         col_inicio = self.columna - (self.actual - self.inicio)
         self.tokens.append(Token(tipo, valor_real, self.linea, col_inicio, self.inicio))
 
-    # ── Lógica principal de escaneo ───────────────────────────────────────────
+    # ── Lógica principal de escaneo 
 
     def escanear_token(self) -> None:
         c = self.avanzar()
 
-        # ── Delimitadores ────────────────────────────────────────────────────
+        # ── Delimitadores 
         if   c == ';': self.añadir_token(TokenTypes.PuntoYComa)
         elif c == '(': self.añadir_token(TokenTypes.ParentesisI)
         elif c == ')': self.añadir_token(TokenTypes.ParentesisD)
         elif c == '{': self.añadir_token(TokenTypes.LlaveApertura)
         elif c == '}': self.añadir_token(TokenTypes.LlaveCierre)
 
-        # ── Operadores relacionales ──────────────────────────────────────────
+        # ── Operadores relacionales 
         elif c == '>':
             self.añadir_token(TokenTypes.MayorIgualQ if self.coincidir('=') else TokenTypes.MayorQ)
         elif c == '<':
@@ -149,11 +148,11 @@ class Lexer:
                 self.errores.append(msg)
                 self.añadir_token(TokenTypes.Error, c)
 
-        # ── Comentario con # (estilo ANTLR / Python) ─────────────────────────
+        # ── Comentario con # (estilo ANTLR / Python) 
         elif c == '#':
             self._procesar_comentario_numeral()
 
-        # ── Comentarios con // o /* */ ───────────────────────────────────────
+        # ── Comentarios con // o /* */ 
         elif c == '/':
             if self.coincidir('/'):
                 self._procesar_comentario_linea()
@@ -164,35 +163,35 @@ class Lexer:
                 self.errores.append(msg)
                 self.añadir_token(TokenTypes.Error, c)
 
-        # ── Espacios / retorno de carro / tabulador → se ignoran ─────────────
+        # ── Espacios / retorno de carro / tabulador → se ignoran 
         elif c in (' ', '\r', '\t'):
             pass
 
-        # ── Salto de línea → NuevaLinea (separador de instrucciones) ─────────
+        # ── Salto de línea → NuevaLinea (separador de instrucciones) 
         elif c == '\n':
             self.añadir_token(TokenTypes.NuevaLinea)
             self.linea += 1
             self.columna = 1
 
-        # ── Cadena de texto ──────────────────────────────────────────────────
+        # ── Cadena de texto 
         elif c == '"':
             self._procesar_cadena()
 
-        # ── Número: entero o flotante ────────────────────────────────────────
+        # ── Número: entero o flotante 
         elif c.isdigit():
             self._procesar_numero()
 
-        # ── Identificador / palabra clave / pines analógicos o digitales ─────
+        # ── Identificador / palabra clave / pines analógicos o digitales 
         elif c.isalpha() or c == '_':
             self._procesar_identificador()
 
-        # ── Cualquier otra cosa → error léxico ───────────────────────────────
+        # ── Cualquier otra cosa → error léxico 
         else:
             msg = f"Caracter desconocido '{c}' en linea {self.linea}, col {self.columna - 1}."
             self.errores.append(msg)
             self.añadir_token(TokenTypes.Error, c)
 
-    # ── Procesadores auxiliares ───────────────────────────────────────────────
+    # ── Procesadores auxiliares 
 
     def _procesar_cadena(self) -> None:
         """Reconoce cadenas entre comillas dobles en una sola línea."""
